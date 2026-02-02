@@ -1,0 +1,97 @@
+/* ---------- GLOBAL STYLES ---------- */
+body {
+  background-color: #121212;
+  /* Dark background */
+  color: #ffffff;
+  /* White text */
+  font-family: Arial, sans-serif;
+  margin: 0;
+  padding: 0;
+}
+
+/* ---------- NAVBAR ---------- */
+.navbar {
+  background-color: #000000;
+  /* Black navbar */
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+}
+
+.navbar a {
+  color: #3cb371;
+  /* Green links */
+  margin-right: 20px;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+.navbar a:hover {
+  color: #2e8b57;
+}
+
+/* ---------- BUTTONS ---------- */
+button,
+.btn {
+  background-color: #3cb371;
+  /* Green button */
+  color: #ffffff;
+  border: none;
+  padding: 10px 15px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+button:hover,
+.btn:hover {
+  background-color: #2e8b57;
+}
+
+/* ---------- CARDS / EVENT CONTAINERS ---------- */
+.card {
+  background-color: #1a1a1a;
+  /* Dark gray card */
+  padding: 20px;
+  margin: 15px 0;
+  border-radius: 5px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+}
+
+/* ---------- HEADINGS ---------- */
+h1,
+h2,
+h3,
+h4 {
+  color: #ffffff;
+}
+
+/* ---------- LINKS ---------- */
+a {
+  color: #3cb371;
+}
+
+a:hover {
+  color: #2e8b57;
+}
+
+.banner {
+  background-color: #000;
+
+  color: #0f0;
+
+  padding: 20px;
+  text-align: center;
+}
+
+.banner h1 {
+  margin: 0;
+  font-size: 3.5rem;
+  font-weight: bold;
+}
+
+.banner h2 {
+  margin: 5px 0 0 0;
+  font-size: 1.5rem;
+  font-weight: normal;
+}

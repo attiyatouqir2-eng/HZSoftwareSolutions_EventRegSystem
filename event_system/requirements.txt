@@ -1,0 +1,11 @@
+Django>=6.0,<7.0
+djangorestframework>=3.14,<4.0
+djangorestframework-simplejwt>=6.0,<7.0
+pytz
+sqlparse
+
+After creating this, users can run:
+
+pip install -r requirements.txt
+
+…to install all necessary packages and run your project without issues.

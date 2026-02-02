@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>My Registered Events</title>
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'css/autocomplete.css' %}">
+  <link rel="stylesheet" href="{% static 'css/base.css' %}">
+  <link rel="stylesheet" href="{% static 'css/changelists.css' %}">
+  <link rel="stylesheet" href="{% static 'css/dark_mode.css' %}">
+  <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+  <link rel="stylesheet" href="{% static 'css/forms.css' %}">
+  <link rel="stylesheet" href="{% static 'css/login.css' %}">
+  <link rel="stylesheet" href="{% static 'css/nav_sidebar.css' %}">
+  <link rel="stylesheet" href="{% static 'css/responsive_rtl.css' %}">
+  <link rel="stylesheet" href="{% static 'css/responsive.css' %}">
+  <link rel="stylesheet" href="{% static 'css/rtl.css' %}">
+  <link rel="stylesheet" href="{% static 'css/unusable_password_field.css' %}">
+  <link rel="stylesheet" href="{% static 'css/widgets.css' %}">
+</head>
+
+<body>
+  <h1>My Registered Events</h1>
+  <div id="events-container">Loading...</div>
+
+  <script>
+    const token = localStorage.getItem("access");
+    if (!token) { alert("Login first"); window.location.href = "/login-page/"; }
+
+    async function loadRegisteredEvents() {
+      const container = document.getElementById("events-container");
+      container.innerHTML = "Loading...";
+      try {
+        const res = await fetch("http://127.0.0.1:8000/api/registrations/", {
+          headers: { "Authorization": `Bearer ${token}`, "Content-Type": "application/json" }
+        });
+        const regs = await res.json();
+        container.innerHTML = "";
+        if (regs.length === 0) { container.innerHTML = "<p>You have not registered for any events yet.</p>"; return; }
+
+        regs.forEach(r => {
+          const card = document.createElement("div");
+          card.className = "event-card";
+          card.innerHTML = `
+            <h2>${r.event.title}</h2>
+            <p>${new Date(r.event.date).toLocaleString()}</p>
+            <p>${r.event.location}</p>
+            <p>${r.event.description}</p>
+            <button onclick="cancel(${r.id})">Cancel Registration</button>
+          `;
+          container.appendChild(card);
+        });
+      } catch (err) { console.error(err); container.innerHTML = "<p>Failed to load events.</p>"; }
+    }
+
+    async function cancel(id) {
+      if (!confirm("Cancel this registration?")) return;
+      try {
+        const res = await fetch(`http://127.0.0.1:8000/api/registrations/${id}/`, {
+          method: "DELETE",
+          headers: { "Authorization": `Bearer ${token}` }
+        });
+        if (res.ok || res.status === 204) { alert("Registration canceled"); loadRegisteredEvents(); }
+        else alert("Failed");
+      } catch (err) { alert("Server error"); console.error(err); }
+    }
+
+    document.addEventListener("DOMContentLoaded", loadRegisteredEvents);
+  </script>
+</body>
+
+</html>

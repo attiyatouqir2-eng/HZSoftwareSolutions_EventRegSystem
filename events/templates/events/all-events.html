@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>My Registered Events</title>
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'css/autocomplete.css' %}">
+  <link rel="stylesheet" href="{% static 'css/base.css' %}">
+  <link rel="stylesheet" href="{% static 'css/changelists.css' %}">
+  <link rel="stylesheet" href="{% static 'css/dark_mode.css' %}">
+  <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+  <link rel="stylesheet" href="{% static 'css/forms.css' %}">
+  <link rel="stylesheet" href="{% static 'css/login.css' %}">
+  <link rel="stylesheet" href="{% static 'css/nav_sidebar.css' %}">
+  <link rel="stylesheet" href="{% static 'css/responsive_rtl.css' %}">
+  <link rel="stylesheet" href="{% static 'css/responsive.css' %}">
+  <link rel="stylesheet" href="{% static 'css/rtl.css' %}">
+  <link rel="stylesheet" href="{% static 'css/unusable_password_field.css' %}">
+  <link rel="stylesheet" href="{% static 'css/widgets.css' %}">
+</head>
+
+<body>
+  <div class="container">
+    <h1>My Registered Events</h1>
+
+    {% if registrations %}
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Event Name</th>
+          <th>Date</th>
+          <th>Location</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for reg in registrations %}
+        <tr>
+          <td>{{ forloop.counter }}</td>
+          <td>{{ reg.event.name }}</td>
+          <td>{{ reg.event.date }}</td>
+          <td>{{ reg.event.location }}</td>
+          <td>
+            <form method="POST" action="{% url 'registration-delete' reg.id %}">
+              {% csrf_token %}
+              <button type="submit" class="cancel-btn">Cancel</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="no-events">
+      You have not registered for any events yet.
+    </div>
+    {% endif %}
+
+    <a href="{% url 'all_events_page' %}" class="back">← Back to All Events</a>
+  </div>
+</body>
+
+</html>

@@ -1,0 +1,224 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>EventHub - Home</title>
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="{% static 'css/autocomplete.css' %}">
+  <link rel="stylesheet" href="{% static 'css/base.css' %}">
+  <link rel="stylesheet" href="{% static 'css/changelists.css' %}">
+  <link rel="stylesheet" href="{% static 'css/dark_mode.css' %}">
+  <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+  <link rel="stylesheet" href="{% static 'css/forms.css' %}">
+  <link rel="stylesheet" href="{% static 'css/login.css' %}">
+  <link rel="stylesheet" href="{% static 'css/nav_sidebar.css' %}">
+  <link rel="stylesheet" href="{% static 'css/responsive_rtl.css' %}">
+  <link rel="stylesheet" href="{% static 'css/responsive.css' %}">
+  <link rel="stylesheet" href="{% static 'css/rtl.css' %}">
+  <link rel="stylesheet" href="{% static 'css/unusable_password_field.css' %}">
+  <link rel="stylesheet" href="{% static 'css/widgets.css' %}">
+
+  <!-- Register button style -->
+  <style>
+    .register-btn {
+      background-color: #28a745;
+      color: #fff;
+      border: none;
+      padding: 8px 18px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: all 0.3s ease;
+    }
+
+    .register-btn:hover {
+      background-color: #1e7e34;
+      transform: scale(1.05);
+    }
+
+    .event-card {
+      border: 1px solid #444;
+      border-radius: 8px;
+      padding: 15px;
+      margin-bottom: 15px;
+      background-color: #1c1c1c;
+      color: #79aec8;
+    }
+
+    .banner {
+      background-color: #000;
+      color: #79aec8;
+      padding: 15px 20px;
+      text-align: center;
+    }
+
+    .banner h1 {
+      margin: 0;
+      font-size: 3.5em;
+    }
+
+    .banner h2 {
+      margin: 5px 0 0 0;
+      font-size: 1.2em;
+      color: #ccc;
+    }
+
+    nav a {
+      margin: 0 10px;
+      color: #79aec8;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    nav a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Banner -->
+  <header class="banner">
+    <h1>Welcome to EventHub!</h1>
+    <h2>Home</h2>
+    <nav>
+      <a href="/index/">Home</a>
+      <span id="auth-links">
+        <a href="/login-page/">Login</a>
+        <a href="/signup-page/">Signup</a>
+      </span>
+      <span id="user-links" style="display:none;">
+        <a href="/my-registrations-page/">My Registered Events</a>
+        <a href="/profile-page/">My Profile</a>
+        <a href="#" id="logout-btn">Logout</a>
+      </span>
+    </nav>
+  </header>
+
+  <main>
+    <section id="upcoming-events">
+      <h2>Upcoming Events</h2>
+      <div id="events-container" class="events-grid">Loading...</div>
+    </section>
+  </main>
+
+  <!-- Scripts -->
+  <script>
+    // Toggle nav links based on login
+    const token = localStorage.getItem("access");
+    const authLinks = document.getElementById("auth-links");
+    const userLinks = document.getElementById("user-links");
+
+    if (token) {
+      authLinks.style.display = "none";
+      userLinks.style.display = "inline";
+    }
+
+    document.getElementById("logout-btn").addEventListener("click", () => {
+      localStorage.removeItem("access");
+      localStorage.removeItem("refresh");
+      window.location.href = "/index/";
+    });
+
+    // Load upcoming events
+    async function loadUpcomingEvents() {
+      const container = document.getElementById("events-container");
+      container.innerHTML = "Loading...";
+
+      try {
+        const res = await fetch("http://127.0.0.1:8000/api/events/");
+        const events = await res.json();
+        container.innerHTML = "";
+
+        if (events.length === 0) {
+          container.innerHTML = "<p>No upcoming events.</p>";
+          return;
+        }
+
+        events.forEach(event => {
+          const card = document.createElement("div");
+          card.className = "event-card"; // separate container for each event
+          card.innerHTML = `
+            <h3>${event.title}</h3>
+            <p><strong>Date:</strong> ${new Date(event.date).toLocaleString()}</p>
+            <p><strong>Location:</strong> ${event.location || '-'}</p>
+            <p><strong>Description:</strong> ${event.description || '-'}</p>
+            <button class="register-btn" data-event-id="${event.id}">Register</button>
+            <p class="register-msg"></p>
+          `;
+          container.appendChild(card);
+        });
+
+        // Register button
+        document.querySelectorAll(".register-btn").forEach(btn => {
+          btn.addEventListener("click", async e => {
+            if (!token) { alert("Login first!"); return; }
+            const eventId = e.target.dataset.eventId;
+            const msg = e.target.nextElementSibling;
+
+            try {
+              const res = await fetch("http://127.0.0.1:8000/api/registrations/", {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  "Authorization": `Bearer ${token}`
+                },
+                body: JSON.stringify({ event: eventId })
+              });
+
+              const data = await res.json();
+              if (res.ok) {
+                msg.style.color = "green";
+                msg.innerText = "Registered ✅";
+              } else {
+                msg.style.color = "red";
+                msg.innerText = data.detail || data.error || "Registration failed";
+              }
+            } catch (err) {
+              msg.style.color = "red";
+              msg.innerText = "Server error";
+              console.error(err);
+            }
+          });
+        });
+
+      } catch (err) {
+        container.innerHTML = "<p>Error loading events.</p>";
+        console.error(err);
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", loadUpcomingEvents);
+  </script>
+  <!-- Floating Admin Button -->
+
+  <a href="/admin/" target="_blank" class="admin-float-btn">
+    Admin
+  </a>
+
+  <style>
+    .admin-float-btn {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background-color: #28a745;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 50px;
+      text-decoration: none;
+      font-weight: bold;
+      box-shadow: 0 0 12px rgba(0, 0, 0, 0.8);
+      z-index: 9999;
+      transition: all 0.3s ease;
+    }
+
+    .admin-float-btn:hover {
+      background-color: #1e7e34;
+      transform: scale(1.08);
+    }
+  </style>
+</body>
+
+</html>

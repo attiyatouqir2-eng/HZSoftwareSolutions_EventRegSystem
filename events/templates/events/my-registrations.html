@@ -1,0 +1,197 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EventHub - My Registrations</title>
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="{% static 'css/autocomplete.css' %}">
+  <link rel="stylesheet" href="{% static 'css/base.css' %}">
+  <link rel="stylesheet" href="{% static 'css/changelists.css' %}">
+  <link rel="stylesheet" href="{% static 'css/dark_mode.css' %}">
+  <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+  <link rel="stylesheet" href="{% static 'css/forms.css' %}">
+  <link rel="stylesheet" href="{% static 'css/login.css' %}">
+  <link rel="stylesheet" href="{% static 'css/nav_sidebar.css' %}">
+  <link rel="stylesheet" href="{% static 'css/responsive_rtl.css' %}">
+  <link rel="stylesheet" href="{% static 'css/responsive.css' %}">
+  <link rel="stylesheet" href="{% static 'css/rtl.css' %}">
+  <link rel="stylesheet" href="{% static 'css/unusable_password_field.css' %}">
+  <link rel="stylesheet" href="{% static 'css/widgets.css' %}">
+
+  <!-- Inline Styles for Banner and Event Cards -->
+  <style>
+    .banner {
+      background-color: #000;
+      color: #79aec8;
+      padding: 15px 20px;
+      text-align: center;
+    }
+
+    .banner h1 {
+      margin: 0;
+      font-size: 3.5em;
+    }
+
+    .banner h2 {
+      margin: 5px 0 0 0;
+      font-size: 1.2em;
+      color: #ccc;
+    }
+
+    nav a {
+      margin: 0 10px;
+      color: #79aec8;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    nav a:hover {
+      text-decoration: underline;
+    }
+
+    /* Event Cards */
+    .event-card {
+      border: 1px solid #444;
+      border-radius: 8px;
+      padding: 15px;
+      margin-bottom: 15px;
+      background-color: #1c1c1c;
+      color: #79aec8;
+    }
+
+    .cancel-btn {
+      background-color: #dc3545;
+      color: #fff;
+      border: none;
+      padding: 8px 18px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: all 0.3s ease;
+      margin-top: 10px;
+    }
+
+    .cancel-btn:hover {
+      background-color: #a71d2a;
+      transform: scale(1.05);
+    }
+
+    main {
+      padding: 20px;
+      max-width: 900px;
+      margin: auto;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Banner -->
+  <header class="banner">
+    <h1>Welcome to EventHub!</h1>
+    <h2>My Registrations</h2>
+    <nav>
+      <a href="/index/">Home</a>
+      <span id="auth-links">
+        <a href="/login-page/">Login</a>
+        <a href="/signup-page/">Signup</a>
+      </span>
+      <span id="user-links" style="display:none;">
+        <a href="/my-registrations-page/">My Registered Events</a>
+        <a href="/profile-page/">My Profile</a>
+        <a href="#" id="logout-btn">Logout</a>
+      </span>
+    </nav>
+  </header>
+
+  <main>
+    <div id="my-registrations-container">Loading...</div>
+  </main>
+
+  <script>
+    const token = localStorage.getItem("access");
+    const authLinks = document.getElementById("auth-links");
+    const userLinks = document.getElementById("user-links");
+
+    // Show/hide nav links
+    if (token) {
+      authLinks.style.display = "none";
+      userLinks.style.display = "inline";
+    }
+
+    document.getElementById("logout-btn").addEventListener("click", () => {
+      localStorage.removeItem("access");
+      localStorage.removeItem("refresh");
+      window.location.href = "/index/";
+    });
+
+    async function loadMyRegistrations() {
+      const container = document.getElementById("my-registrations-container");
+      container.innerHTML = "Loading...";
+
+      if (!token) {
+        container.innerHTML = "<p>Please login to see your registrations.</p>";
+        return;
+      }
+
+      try {
+        const res = await fetch("http://127.0.0.1:8000/my-registrations/", {
+          headers: { "Authorization": `Bearer ${token}` }
+        });
+        const regs = await res.json();
+        container.innerHTML = "";
+
+        if (regs.length === 0) {
+          container.innerHTML = "<p>No registered events.</p>";
+          return;
+        }
+
+        regs.forEach(reg => {
+          const card = document.createElement("div");
+          card.className = "event-card";
+          const event = reg.event;
+          card.innerHTML = `
+            <h3>${event.title}</h3>
+            <p><strong>Date:</strong> ${new Date(event.date).toLocaleString()}</p>
+            <p><strong>Location:</strong> ${event.location || '-'}</p>
+            <p><strong>Description:</strong> ${event.description || '-'}</p>
+            <button class="cancel-btn" data-id="${reg.id}">Cancel Registration ❌</button>
+          `;
+          container.appendChild(card);
+        });
+
+        // Cancel registration
+        document.querySelectorAll(".cancel-btn").forEach(btn => {
+          btn.addEventListener("click", async e => {
+            const regId = e.target.dataset.id;
+            try {
+              const res = await fetch(`http://127.0.0.1:8000/registrations/${regId}/`, {
+                method: "DELETE",
+                headers: { "Authorization": `Bearer ${token}` }
+              });
+              if (res.ok) {
+                e.target.parentElement.remove();
+              } else {
+                alert("Failed to cancel registration");
+              }
+            } catch (err) {
+              console.error(err);
+              alert("Server error");
+            }
+          });
+        });
+
+      } catch (err) {
+        console.error(err);
+        container.innerHTML = "<p>Error loading registrations.</p>";
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", loadMyRegistrations);
+  </script>
+</body>
+
+</html>
